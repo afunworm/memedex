@@ -25,7 +25,7 @@ You know the meme you want: the dog raising its eyebrows, the slow clap, the "th
 
 | Part | What it is |
 |---|---|
-| Client | Angular 22 + Tailwind CSS (`frontend/`) |
+| Client | Angular 22 with the shared wormkit design (`frontend/`, light and dark themes) |
 | Server | NestJS + SQLite (`backend/`). It also serves the web app, so everything runs in one container. |
 | Sign-in | OIDC with PKCE in the browser. Register MemeDex as a **public** client; no client secret is used. |
 | AI | Claude, through each user's own API key. Keys are stored encrypted with `SETTINGS_ENCRYPTION_KEY` and never sent back to the browser. You can pick Opus 5.5, Sonnet 5.5 or Haiku 5.5. |

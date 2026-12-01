@@ -1,17 +1,26 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 
 @Component({
-	selector: 'app-login',
+	selector: 'md-login',
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<main class="grid min-h-dvh place-items-center px-4">
-			<div class="w-full max-w-sm text-center">
-				<img src="favicon.svg" alt="" class="mx-auto size-20 -rotate-6 drop-shadow-[0_8px_30px_rgba(251,191,36,0.35)]" />
-				<h1 class="mt-6 font-display text-5xl font-extrabold tracking-tight">Meme<span class="text-amber-400">Dex</span></h1>
-				<p class="mt-3 text-zinc-400">Your reaction images, findable in seconds.</p>
-				<button type="button" class="btn-primary mt-8 w-full py-3 text-base" (click)="login()">Sign in</button>
+		<main class="login">
+			<div class="card">
+				<img src="favicon.svg" alt="" class="logo" />
+				<h1 class="wordmark">Meme<b>Dex</b></h1>
+				<p class="muted">Your reaction images, findable in seconds.</p>
+				<button type="button" class="primary block" (click)="login()">Sign in</button>
 			</div>
 		</main>
+	`,
+	styles: `
+		.login { min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+		.card { width: 100%; max-width: 380px; text-align: center; padding: 36px 28px; }
+		.logo { display: block; width: 80px; height: 80px; margin: 0 auto; transform: rotate(-6deg); filter: drop-shadow(0 8px 30px var(--accent-glow)); }
+		h1 { margin-top: 22px; font-size: 46px; }
+		p { margin-top: 10px; }
+		button { margin-top: 28px; padding: 12px 14px; font-size: 15px; }
 	`,
 })
 export class LoginPage {

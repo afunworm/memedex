@@ -1,0 +1,86 @@
+.lib { max-width: 1280px; padding-bottom: 120px; }
+.center { text-align: center; }
+.ink { color: var(--ink); }
+.ink2 { color: var(--ink2); }
+
+/* The big search bar */
+.hero { max-width: 760px; margin: 0 auto; padding: 24px 0 20px; display: flex; flex-direction: column; gap: 12px; }
+.modes { align-self: center; border-radius: 999px; }
+.modes button { border-radius: 999px; }
+.modes button.on { background: var(--accent); color: var(--accent-ink); }
+
+.search { position: relative; }
+.search .lead { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.search input { padding: 20px 56px; font-size: 20px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+.search .clear { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+
+.ask { border: 1px solid var(--line2); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); transition: border-color .14s, box-shadow .14s; }
+.ask:focus-within { border-color: var(--accent); box-shadow: var(--ring); }
+.ask textarea { display: block; min-height: 112px; resize: none; border: 0; background: transparent; box-shadow: none; padding: 16px 20px 6px; font-size: 17px; }
+.ask textarea:focus { box-shadow: none; }
+.ask > .row { padding: 0 12px 12px; }
+.shot { position: relative; }
+.shot img { height: 56px; border-radius: 8px; border: 1px solid var(--line2); object-fit: cover; display: block; }
+.shot button { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; }
+
+.hero-note { max-width: 760px; margin: 0 auto 20px; align-items: center; }
+.understood { margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px; }
+.understood .row { gap: 6px; }
+.chip.pick { cursor: pointer; }
+.chip.pick:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Toolbar and filters */
+.toolbar { margin-bottom: 14px; gap: 8px; }
+.toolbar h2 { font-size: 14px; font-weight: 550; font-family: var(--font); letter-spacing: 0; }
+.toolbar.more { margin-top: 36px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -14px 18px; padding: 0 14px 4px; scrollbar-width: none; }
+.filters .chip { cursor: pointer; flex: none; }
+.filters .chip:not(.accent):hover { border-color: var(--muted); }
+.spinner.xs { width: 12px; height: 12px; }
+
+/* A meme card */
+.meme { position: relative; margin-bottom: 12px; break-inside: avoid; overflow: hidden; cursor: pointer; border-radius: var(--radius-sm);
+	border: 1px solid var(--line); background: var(--surface); transition: border-color .14s, box-shadow .14s; }
+.meme:hover { border-color: var(--line2); }
+.meme.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.meme > img { display: block; width: 100%; background: var(--surface2); }
+
+/* Buttons over the image keep dark glass in both themes, so they stay readable on any picture */
+.sel { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; padding: 0; border-radius: 7px; color: transparent;
+	border: 1px solid rgba(255, 255, 255, .6); background: rgba(0, 0, 0, .4); opacity: 0; }
+.meme:hover .sel, .sel.show, .sel:focus-visible { opacity: 1; }
+.sel.on { opacity: 1; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.copy { position: absolute; right: 8px; top: 8px; padding: 6px 10px; font-size: 12px; font-weight: 650; gap: 5px; border-radius: 8px;
+	border: 0; color: #fff; background: rgba(0, 0, 0, .65); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.copy:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+.copy.done, .copy.done:hover:not(:disabled) { background: var(--good); color: #fff; }
+.working { position: absolute; inset: auto 0 0 0; display: flex; align-items: center; gap: 8px; padding: 24px 12px 8px; font-size: 12px; color: #fff;
+	background: linear-gradient(to top, rgba(0, 0, 0, .8), transparent); }
+
+.meme .foot { border-top: 1px solid var(--line); padding: 8px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.meme .foot .row { gap: 8px; }
+.meme .title { font-weight: 600; color: var(--ink2); }
+.meme .push { margin-left: auto; }
+.meme .chip { font-size: 10.5px; padding: 1px 6px; }
+.meme .ready { font-weight: 600; color: var(--accent); }
+.meme .reason { color: var(--accent); opacity: .9; }
+
+/* First-run drop zone */
+.dropzone { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-top: 16px; padding: 70px 24px;
+	border: 2px dashed var(--line2); border-radius: var(--radius-lg); font-weight: 500; transition: border-color .14s; }
+.dropzone:hover { border-color: var(--accent); }
+.dropzone .big { width: 64px; height: 64px; border-radius: 20px; background: var(--surface2); display: grid; place-items: center; color: var(--ink2); margin-bottom: 10px; }
+.dropzone h3 { font-size: 22px; }
+.dropzone p { max-width: 420px; font-size: 13.5px; }
+.more-btn { margin-top: 24px; }
+
+/* Bulk actions */
+.bulk { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 8px;
+	padding: 8px 8px 8px 16px; border: 1px solid var(--line2); border-radius: var(--radius-lg); background: var(--glass);
+	backdrop-filter: blur(16px); box-shadow: var(--shadow-lg); max-width: calc(100vw - 16px); overflow-x: auto; }
+.bulk strong { margin-right: 6px; white-space: nowrap; }
+
+/* Drop overlay */
+.drop { position: fixed; inset: 12px; z-index: 50; pointer-events: none; display: grid; place-items: center; border: 4px dashed var(--accent);
+	border-radius: var(--radius-lg); background: var(--backdrop); backdrop-filter: blur(4px); }
+.drop p { font: 700 28px var(--display); color: var(--accent); text-align: center; padding: 0 20px; }

@@ -1,10 +1,10 @@
-import { Component, computed, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Api, errorMessage, ImproveMode, Me, Meme, RespondResult } from '../api';
 import { copyImage } from '../clipboard';
-import { Toasts } from '../toast';
+import { Dialogs, Icon, Toasts } from '../../wormkit/angular';
 import { MemeDetail } from './meme-detail';
 
 type Mode = 'find' | 'message' | 'situation';
@@ -13,13 +13,16 @@ type Filter = 'undescribed' | 'lowres' | 'review';
 const PAGE = 60;
 
 @Component({
-	selector: 'app-library',
-	imports: [FormsModule, RouterLink, NgTemplateOutlet, MemeDetail],
+	selector: 'md-library',
+	imports: [FormsModule, RouterLink, NgTemplateOutlet, MemeDetail, Icon],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	templateUrl: './library.html',
+	styleUrl: './library.css',
 })
 export class LibraryPage implements OnInit, OnDestroy {
 	private readonly api = inject(Api);
 	private readonly toasts = inject(Toasts);
+	private readonly dialogs = inject(Dialogs);
 
 	protected readonly tabs: { mode: Mode; label: string; short: string }[] = [
 		{ mode: 'find', label: 'Find a reaction', short: 'Find' },
@@ -133,7 +136,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 			this.total.set(r.total);
 			this.watchBusy(r.items);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.loading.set(false);
 		}
@@ -197,7 +200,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 			this.searched.set(q);
 			this.watchBusy(r.items);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
@@ -216,9 +219,9 @@ export class LibraryPage implements OnInit, OnDestroy {
 		try {
 			const r = await this.api.respond(kind, this.message.trim(), this.shot());
 			this.reply.set(r);
-			if (!r.picks.length && !r.more.length) this.toasts.show('Nothing in your library fits yet');
+			if (!r.picks.length && !r.more.length) this.toasts.info('Nothing in your library fits yet');
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.responding.set(false);
 		}
@@ -247,7 +250,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 	async upload(files: File[]) {
 		const images = files.filter((f) => /^image\/(jpeg|png|webp|gif)$/.test(f.type));
 		if (!images.length) {
-			if (files.length) this.toasts.error('Only JPG, PNG, WebP and GIF images');
+			if (files.length) this.toasts.bad('Only JPG, PNG, WebP and GIF images');
 			return;
 		}
 		this.uploading.update((n) => n + images.length);
@@ -261,15 +264,15 @@ export class LibraryPage implements OnInit, OnDestroy {
 					this.items.update((l) => [...r.created, ...l.filter((m) => !r.created.some((c) => c.id === m.id))]);
 					this.total.update((t) => t + r.created.length);
 				}
-				if (r.duplicates.length) this.toasts.show(`${r.duplicates.length} already in your library`);
-				for (const err of r.errors) this.toasts.error(`${err.name}: ${err.error}`);
+				if (r.duplicates.length) this.toasts.info(`${r.duplicates.length} already in your library`);
+				for (const err of r.errors) this.toasts.bad(`${err.name}: ${err.error}`);
 				if (r.created.length && this.me()?.hasApiKey) {
 					// New images get descriptions straight away
 					await this.generate(r.created.map((m) => m.id), true);
 				}
 			}
 			if (this.searched() || this.asking() || this.tag() || this.filter()) {
-				this.toasts.show('Uploaded. Showing your library.');
+				this.toasts.info('Uploaded. Showing your library.');
 				this.mode.set('find');
 				this.query = '';
 				this.searched.set(null);
@@ -278,7 +281,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 				await this.load();
 			}
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.uploading.set(0);
 		}
@@ -357,7 +360,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 
 	async generate(ids: number[], quiet = false) {
 		if (!this.me()?.hasApiKey) {
-			this.toasts.error('Add your Claude API key in Settings first');
+			this.toasts.bad('Add your Claude API key in Settings first');
 			return;
 		}
 		try {
@@ -365,10 +368,10 @@ export class LibraryPage implements OnInit, OnDestroy {
 			this.patch(r.queued, { aiStatus: 'queued' });
 			r.queued.forEach((id) => this.watching.add(id));
 			this.startPolling();
-			if (!quiet) this.toasts.show(`Describing ${r.queued.length} image${r.queued.length === 1 ? '' : 's'}…`);
+			if (!quiet) this.toasts.info(`Describing ${r.queued.length} image${r.queued.length === 1 ? '' : 's'}…`);
 			this.clearSelection();
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
@@ -380,24 +383,25 @@ export class LibraryPage implements OnInit, OnDestroy {
 			r.queued.forEach((id) => this.watching.add(id));
 			this.startPolling();
 			if (ids.length > 1) {
-				this.toasts.show(`Improving ${r.queued.length} image${r.queued.length === 1 ? '' : 's'}… Results will wait for your review.`);
+				this.toasts.info(`Improving ${r.queued.length} image${r.queued.length === 1 ? '' : 's'}… Results will wait for your review.`);
 			}
 			this.clearSelection();
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
 	async removeSelected() {
 		const ids = [...this.selected()];
-		if (!confirm(`Delete ${ids.length} image${ids.length === 1 ? '' : 's'}? This cannot be undone.`)) return;
+		const n = `${ids.length} image${ids.length === 1 ? '' : 's'}`;
+		if (!(await this.dialogs.confirm(`Delete ${n}?`, 'This cannot be undone.', { danger: true, ok: 'Delete' }))) return;
 		try {
 			await this.api.remove(ids);
 			this.dropIds(ids);
 			this.clearSelection();
 			this.loadTags();
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
@@ -412,9 +416,8 @@ export class LibraryPage implements OnInit, OnDestroy {
 			this.copiedId.set(m.id);
 			clearTimeout(this.copiedTimer);
 			this.copiedTimer = setTimeout(() => this.copiedId.set(null), 1800);
-			if (m.animated) this.toasts.show('Copied a still frame. Open it and use Download to keep the animation.');
-		} catch (err) {
-			this.toasts.error(errorMessage(err));
+			if (m.animated) this.toasts.info('Copied a still frame. Open it and use Download to keep the animation.');		} catch (err) {
+			this.toasts.bad(errorMessage(err));
 		}
 	}
 
@@ -504,7 +507,7 @@ export class LibraryPage implements OnInit, OnDestroy {
 					this.watching.delete(m.id);
 					finished++;
 					if (m.improveStatus === 'done' && m.candidates && this.openId() !== m.id) {
-						this.toasts.show(`Better version of "${m.title || m.originalName || 'an image'}" ready to review`);
+						this.toasts.ok(`Better version of "${m.title || m.originalName || 'an image'}" ready to review`);
 					}
 				}
 			}

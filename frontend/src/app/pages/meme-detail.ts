@@ -1,82 +1,77 @@
-import { Component, computed, effect, HostListener, inject, input, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Candidate, errorMessage, ImproveMode, Meme, SimilarBy } from '../api';
 import { copyImage, downloadImage, extensionFor } from '../clipboard';
-import { Toasts } from '../toast';
+import { Dialogs, Icon, Toasts } from '../../wormkit/angular';
 
 /** The big view of one meme: copy it, and edit its descriptions and tags. */
 @Component({
-	selector: 'app-meme-detail',
-	imports: [FormsModule],
+	selector: 'md-meme-detail',
+	imports: [FormsModule, Icon],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	template: `
-		<div class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm" (click)="close()"></div>
-		<div
-			class="fixed inset-x-0 bottom-0 top-6 z-50 mx-auto flex max-w-6xl flex-col overflow-hidden rounded-t-2xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:inset-x-4 sm:top-10 sm:bottom-10 sm:rounded-2xl lg:flex-row"
-			role="dialog"
-			aria-modal="true"
-		>
-			<div class="relative flex min-h-56 flex-1 flex-col bg-[repeating-conic-gradient(#18181b_0%_25%,#111113_0%_50%)] bg-[length:24px_24px] lg:min-h-0">
+		<div class="scrim" (click)="close()"></div>
+		<div class="sheet" role="dialog" aria-modal="true">
+			<div class="stage">
 				@if (candidates().length) {
-					<div class="flex flex-wrap justify-center gap-1 border-b border-zinc-800 bg-zinc-950/80 p-2 text-xs">
-						<button type="button" class="rounded-md px-3 py-1.5 font-medium" [class]="viewing() === null ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-400 hover:text-zinc-100'" (click)="viewing.set(null)">
-							Current · {{ meme().width }}×{{ meme().height }}
-						</button>
-						@for (c of candidates(); track c.id) {
-							<button type="button" class="rounded-md px-3 py-1.5 font-medium" [class]="viewing() === c.id ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'" (click)="viewing.set(c.id)">
-								New ({{ c.kind === 'web' ? 'online' : 'AI' }}) · {{ c.width }}×{{ c.height }}
-							</button>
-						}
+					<div class="versions">
+						<div class="seg">
+							<button type="button" [class.on]="viewing() === null" (click)="viewing.set(null)">Current · {{ meme().width }}×{{ meme().height }}</button>
+							@for (c of candidates(); track c.id) {
+								<button type="button" [class.on]="viewing() === c.id" (click)="viewing.set(c.id)">
+									New ({{ c.kind === 'web' ? 'online' : 'AI' }}) · {{ c.width }}×{{ c.height }}
+								</button>
+							}
+						</div>
 					</div>
 				}
-				<div class="relative flex min-h-0 flex-1 items-center justify-center p-4">
+				<div class="view">
 					@if (hasPrev()) {
-						<button type="button" class="absolute left-2 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-2xl text-white backdrop-blur transition hover:bg-amber-400 hover:text-zinc-950" (click)="go(-1)" aria-label="Previous image (Left arrow)" title="Previous (←)">‹</button>
+						<button type="button" class="nav prev" (click)="go(-1)" aria-label="Previous image (Left arrow)" title="Previous (←)"><wk-icon name="chevron-left" [size]="22" /></button>
 					}
 					@if (hasNext()) {
-						<button type="button" class="absolute right-2 top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-2xl text-white backdrop-blur transition hover:bg-amber-400 hover:text-zinc-950" (click)="go(1)" aria-label="Next image (Right arrow)" title="Next (→)">›</button>
+						<button type="button" class="nav next" (click)="go(1)" aria-label="Next image (Right arrow)" title="Next (→)"><wk-icon name="chevron-right" [size]="22" /></button>
 					}
-					<img [src]="shownUrl()" [alt]="meme().title ?? ''" class="max-h-full max-w-full rounded-lg object-contain shadow-xl" />
+					<img [src]="shownUrl()" [alt]="meme().title ?? ''" />
 				</div>
-				<div class="flex flex-wrap items-center justify-center gap-2 border-t border-zinc-800 bg-zinc-950/80 p-3">
-					<button type="button" class="btn-primary" (click)="copy()">Copy image</button>
-					<button type="button" class="btn-secondary" (click)="download()">Download</button>
+				<div class="stage-foot row wrap">
+					<button type="button" class="primary" (click)="copy()"><wk-icon name="copy" [size]="16" /> Copy image</button>
+					<button type="button" (click)="download()"><wk-icon name="download" [size]="16" /> Download</button>
 					@if (meme().animated) {
-						<span class="text-xs text-zinc-500">Copy pastes a still frame; Download keeps the animation.</span>
+						<span class="small muted">Copy pastes a still frame; Download keeps the animation.</span>
 					}
 				</div>
 			</div>
 
-			<div class="flex w-full flex-col border-zinc-800 lg:w-[26rem] lg:border-l">
-				<div class="flex items-center gap-2 border-b border-zinc-800 px-5 py-3">
-					<input class="input border-transparent bg-transparent px-0 text-lg font-semibold focus:ring-0" placeholder="Untitled" [(ngModel)]="title" (ngModelChange)="dirty.set(true)" />
+			<div class="side">
+				<div class="side-head">
+					<input class="title" placeholder="Untitled" [ngModel]="title()" (ngModelChange)="title.set($event); dirty.set(true)" />
 					@if (position()) {
-						<span class="shrink-0 text-xs tabular-nums text-zinc-500">{{ position() }}</span>
+						<span class="small faint pos">{{ position() }}</span>
 					}
-					<button type="button" class="btn-ghost -mr-2 shrink-0 px-2 text-xl leading-none" (click)="close()" aria-label="Close">×</button>
+					<button type="button" class="ghost icon sm" (click)="close()" aria-label="Close"><wk-icon name="x" /></button>
 				</div>
 
-				<div class="flex-1 space-y-6 overflow-y-auto px-5 py-4">
+				<div class="side-body">
 					@if (candidates().length) {
-						<section class="rounded-xl border border-amber-500/40 bg-amber-400/5 p-3">
-							<h3 class="text-sm font-semibold text-amber-200">Better version ready to review</h3>
-							<p class="mt-0.5 text-xs text-zinc-400">Compare with the tabs above the image. Your current image stays until you choose to use a new one.</p>
+						<section class="review">
+							<h3>Better version ready to review</h3>
+							<p class="small muted">Compare with the tabs above the image. Your current image stays until you choose to use a new one.</p>
 							@for (c of candidates(); track c.id) {
-								<div class="mt-3 flex gap-3">
-									<button type="button" class="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-zinc-700 bg-zinc-900" (click)="viewing.set(c.id)" aria-label="Show this version">
-										<img [src]="c.url" alt="" class="h-full w-full object-cover" />
+								<div class="cand">
+									<button type="button" class="cand-thumb" (click)="viewing.set(c.id)" aria-label="Show this version">
+										<img [src]="c.url" alt="" />
 									</button>
-									<div class="min-w-0 flex-1 text-xs">
-										<div class="font-medium text-zinc-200">
-											{{ c.kind === 'web' ? 'Found online' : 'AI enhanced' }} · {{ c.width }}×{{ c.height }} · {{ size(c.bytes) }}
-										</div>
+									<div class="grow small">
+										<div class="strong">{{ c.kind === 'web' ? 'Found online' : 'AI enhanced' }} · {{ c.width }}×{{ c.height }} · {{ size(c.bytes) }}</div>
 										@if (c.sourcePage || c.sourceUrl) {
-											<a [href]="c.sourcePage || c.sourceUrl" target="_blank" rel="noopener noreferrer" class="block truncate text-zinc-500 hover:text-zinc-300">{{ host(c.sourcePage || c.sourceUrl) }}</a>
+											<a [href]="c.sourcePage || c.sourceUrl" target="_blank" rel="noopener noreferrer" class="ellipsis src">{{ host(c.sourcePage || c.sourceUrl) }}</a>
 										} @else if (c.kind === 'enhance') {
-											<div class="text-zinc-500">Check any text on the image: AI can warp letters.</div>
+											<div class="muted">Check any text on the image: AI can warp letters.</div>
 										}
-										<div class="mt-2 flex gap-2">
-											<button type="button" class="btn-primary px-2.5 py-1 text-xs" (click)="accept(c)" [disabled]="reviewing()">Use this version</button>
-											<button type="button" class="btn-ghost px-2.5 py-1 text-xs" (click)="discard(c)" [disabled]="reviewing()">Discard</button>
+										<div class="row actions">
+											<button type="button" class="primary sm" (click)="accept(c)" [disabled]="reviewing()">Use this version</button>
+											<button type="button" class="ghost sm" (click)="discard(c)" [disabled]="reviewing()">Discard</button>
 										</div>
 									</div>
 								</div>
@@ -85,43 +80,30 @@ import { Toasts } from '../toast';
 					}
 
 					<section>
-						<div class="flex items-center justify-between gap-2">
-							<h3 class="text-sm font-semibold text-zinc-200">More like this</h3>
-							<div class="flex rounded-full border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
+						<div class="sec-head">
+							<h3>More like this</h3>
+							<div class="seg">
 								@for (t of similarTabs; track t.by) {
-									<button
-										type="button"
-										class="rounded-full px-2.5 py-1 font-medium transition"
-										[class]="similarBy() === t.by ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-zinc-100'"
-										(click)="similarBy.set(t.by)"
-										[title]="t.hint"
-									>
-										{{ t.label }}
-									</button>
+									<button type="button" [class.on]="similarBy() === t.by" (click)="similarBy.set(t.by)" [title]="t.hint">{{ t.label }}</button>
 								}
 							</div>
 						</div>
 						@if (similarLoading()) {
-							<p class="mt-3 text-xs text-zinc-500">Looking…</p>
+							<p class="row small muted"><span class="spinner"></span> Looking…</p>
 						} @else {
 							@if (similar().length) {
-								<div class="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
+								<div class="similar">
 									@for (s of similar(); track s.id) {
-										<div class="group relative shrink-0">
+										<div class="sim">
 											<button
 												type="button"
-												class="block size-24 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 transition hover:border-amber-400"
+												class="sim-thumb"
 												(click)="openOther.emit({ meme: s, list: similar() })"
 												[title]="s.matched ? '“' + s.matched + '”' : (s.title ?? '')"
 											>
-												<img [src]="s.thumbUrl" [alt]="s.title ?? ''" loading="lazy" class="size-full object-cover" />
+												<img [src]="s.thumbUrl" [alt]="s.title ?? ''" loading="lazy" />
 											</button>
-											<button
-												type="button"
-												class="absolute bottom-1 right-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur hover:bg-amber-400 hover:text-zinc-950"
-												[class.!bg-emerald-500]="copiedId() === s.id"
-												(click)="copyOther(s)"
-											>
+											<button type="button" class="sim-copy" [class.done]="copiedId() === s.id" (click)="copyOther(s)">
 												{{ copiedId() === s.id ? 'Copied' : 'Copy' }}
 											</button>
 										</div>
@@ -129,117 +111,186 @@ import { Toasts } from '../toast';
 								</div>
 							}
 							@if (similarNote()) {
-								<p class="mt-2 text-xs text-zinc-500">{{ similarNote() }}</p>
+								<p class="small muted">{{ similarNote() }}</p>
 							}
 						}
 					</section>
 
 					<section>
-						<div class="flex items-center justify-between">
-							<h3 class="text-sm font-semibold text-zinc-200">Image quality</h3>
-							<span class="text-xs" [class]="meme().lowRes ? 'text-amber-300' : 'text-zinc-500'">
+						<div class="sec-head">
+							<h3>Image quality</h3>
+							<span class="small" [class.warn]="meme().lowRes" [class.muted]="!meme().lowRes">
 								{{ meme().width }}×{{ meme().height }}{{ meme().lowRes ? ' · low-res' : '' }}
 							</span>
 						</div>
 						@if (improveBusy()) {
-							<p class="mt-2 flex items-center gap-2 text-xs text-violet-200">
-								<span class="size-3 animate-spin rounded-full border-2 border-violet-900 border-t-violet-300"></span>
+							<p class="row small muted">
+								<span class="spinner"></span>
 								{{ meme().improveStatus === 'queued' ? 'Waiting…' : 'Looking for a better version…' }}
 							</p>
 						} @else {
-							<div class="mt-2 flex flex-wrap gap-2">
+							<div class="row wrap">
 								<button
 									type="button"
-									class="btn-secondary px-2.5 py-1.5 text-xs"
+									class="sm"
 									(click)="improve('web')"
 									[disabled]="!canSearch()"
 									[title]="canSearch() ? 'Search the internet for a bigger copy of this exact image' : 'Set up reverse image search in Settings first'"
 								>
-									🔎 Find better copy online
+									<wk-icon name="search" [size]="14" /> Find better copy online
 								</button>
 								<button
 									type="button"
-									class="btn-secondary px-2.5 py-1.5 text-xs"
+									class="sm"
 									(click)="improve('enhance')"
 									[disabled]="meme().animated"
 									[title]="meme().animated ? 'Not available for animated GIFs' : 'Upscale 4x with AI, on this server'"
 								>
-									✨ AI enhance
+									<wk-icon name="wand" [size]="14" /> AI enhance
 								</button>
 							</div>
 							@if (meme().improveStatus === 'error' && meme().improveError) {
-								<p class="mt-2 text-xs text-zinc-400">Last try: {{ meme().improveError }}</p>
+								<p class="small muted">Last try: {{ meme().improveError }}</p>
 							}
 						}
 					</section>
 
 					<section>
-						<div class="flex items-center justify-between">
-							<h3 class="text-sm font-semibold text-zinc-200">Descriptions</h3>
-							<span class="text-xs text-zinc-500">{{ lineCount() }} lines</span>
+						<div class="sec-head">
+							<h3>Descriptions</h3>
+							<span class="small muted">{{ lineCount() }} lines</span>
 						</div>
-						<p class="mt-1 text-xs text-zinc-500">One per line. What you'd mean or say by sending it, and when you'd use it.</p>
+						<p class="small muted">One per line. What you'd mean or say by sending it, and when you'd use it.</p>
 						<textarea
-							class="input mt-2 min-h-56 resize-y font-mono text-[13px] leading-6"
-							[(ngModel)]="descriptions"
-							(ngModelChange)="dirty.set(true)"
+							class="descs"
+							[ngModel]="descriptions()"
+							(ngModelChange)="descriptions.set($event); dirty.set(true)"
 							placeholder="really?&#10;what did you just say&#10;when someone replies-all to the whole company"
 						></textarea>
 					</section>
 
 					<section>
-						<h3 class="text-sm font-semibold text-zinc-200">Tags</h3>
-						<div class="mt-2 flex flex-wrap gap-1.5">
-							@for (t of tags(); track t) {
-								<span class="chip">
-									{{ t }}
-									<button type="button" class="-mr-1 px-0.5 text-zinc-500 hover:text-zinc-100" (click)="removeTag(t)" [attr.aria-label]="'Remove ' + t">×</button>
-								</span>
-							}
-						</div>
+						<h3>Tags</h3>
+						@if (tags().length) {
+							<div class="row wrap tags">
+								@for (t of tags(); track t) {
+									<span class="chip">
+										{{ t }}
+										<button type="button" (click)="removeTag(t)" [attr.aria-label]="'Remove ' + t"><wk-icon name="x" [size]="12" /></button>
+									</span>
+								}
+							</div>
+						}
 						<input
-							class="input mt-2"
 							placeholder="Add tags (Enter or comma)"
-							[(ngModel)]="tagDraft"
+							[ngModel]="tagDraft()"
+							(ngModelChange)="tagDraft.set($event); $event.includes(',') && addTags()"
 							(keydown.enter)="$event.preventDefault(); addTags()"
-							(keydown.backspace)="tagDraft === '' && removeTag(tags()[tags().length - 1])"
-							(ngModelChange)="tagDraft.includes(',') && addTags()"
+							(keydown.backspace)="tagDraft() === '' && removeTag(tags()[tags().length - 1])"
 							(blur)="addTags()"
 						/>
 					</section>
 
 					@if (meme().ocrText) {
 						<section>
-							<h3 class="text-sm font-semibold text-zinc-200">Text on the image</h3>
-							<p class="mt-1 whitespace-pre-line text-sm text-zinc-400">{{ meme().ocrText }}</p>
+							<h3>Text on the image</h3>
+							<p class="ocr muted">{{ meme().ocrText }}</p>
 						</section>
 					}
 
 					@if (meme().aiStatus === 'error') {
-						<p class="rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-200">AI: {{ meme().aiError }}</p>
+						<div class="alert bad"><wk-icon name="alert-triangle" [size]="16" /> AI: {{ meme().aiError }}</div>
 					}
 				</div>
 
-				<div class="flex flex-wrap items-center gap-2 border-t border-zinc-800 px-5 py-3">
-					<button type="button" class="btn-secondary" (click)="generate()" [disabled]="aiBusy()">
+				<div class="side-foot row wrap">
+					<button type="button" (click)="generate()" [disabled]="aiBusy()">
 						@if (aiBusy()) {
-							<span class="size-3.5 animate-spin rounded-full border-2 border-zinc-500 border-t-amber-400"></span> Writing…
+							<span class="spinner"></span> Writing…
 						} @else {
-							✨ AI describe
+							<wk-icon name="sparkles" [size]="16" /> AI describe
 						}
 					</button>
-					<button type="button" class="btn-danger" (click)="remove()">Delete</button>
-					<button type="button" class="btn-primary ml-auto" (click)="save()" [disabled]="!dirty() || saving()">
+					<button type="button" class="danger" (click)="remove()"><wk-icon name="trash" [size]="16" /> Delete</button>
+					<span class="spacer"></span>
+					<button type="button" class="primary" (click)="save()" [disabled]="!dirty() || saving()">
 						{{ saving() ? 'Saving…' : dirty() ? 'Save' : 'Saved' }}
 					</button>
 				</div>
 			</div>
 		</div>
 	`,
+	styles: `
+		.scrim { position: fixed; inset: 0; z-index: 40; background: var(--backdrop); backdrop-filter: blur(4px); animation: wk-fade .15s; }
+		.sheet {
+			position: fixed; z-index: 50; left: 0; right: 0; top: 24px; bottom: 0; margin: 0 auto; max-width: 1152px;
+			display: flex; flex-direction: column; overflow: hidden; background: var(--bg); border: 1px solid var(--line2);
+			border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-lg); animation: wk-pop .18s var(--ease);
+		}
+		@media (min-width: 640px) { .sheet { left: 16px; right: 16px; top: 40px; bottom: 40px; border-radius: var(--radius-lg); } }
+		@media (min-width: 1024px) { .sheet { flex-direction: row; } }
+
+		.stage {
+			position: relative; flex: 1; min-height: 224px; display: flex; flex-direction: column;
+			background: repeating-conic-gradient(var(--surface) 0% 25%, var(--sunken) 0% 50%) 0 0 / 24px 24px;
+		}
+		@media (min-width: 1024px) { .stage { min-height: 0; } }
+		.versions { display: flex; justify-content: center; padding: 8px; border-bottom: 1px solid var(--line); background: var(--glass); }
+		.versions .seg { flex-wrap: wrap; justify-content: center; }
+		.view { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+		.view img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); }
+		.nav {
+			position: absolute; top: 50%; z-index: 10; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border-radius: 50%;
+			border: 0; background: rgba(0, 0, 0, .6); color: #fff; backdrop-filter: blur(8px);
+		}
+		.nav:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+		.nav:active:not(:disabled) { transform: translateY(-50%); }
+		.nav.prev { left: 8px; }
+		.nav.next { right: 8px; }
+		.stage-foot { justify-content: center; padding: 12px; border-top: 1px solid var(--line); background: var(--glass); }
+
+		.side { width: 100%; display: flex; flex-direction: column; background: var(--surface); min-height: 0; }
+		@media (min-width: 1024px) { .side { width: 26rem; border-left: 1px solid var(--line); } }
+		.side-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 10px 20px; border-bottom: 1px solid var(--line); }
+		.side-head .title { flex: 1; min-width: 0; padding: 4px 0; border-color: transparent; background: transparent; font-size: 18px; font-weight: 650; box-shadow: none; }
+		.pos { flex: none; font-variant-numeric: tabular-nums; }
+		.side-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 24px; }
+		.side-body section > * + * { margin-top: 8px; }
+		.side-foot { padding: 12px 20px; border-top: 1px solid var(--line); }
+		.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+		.seg button { padding: 4px 10px; font-size: 12px; }
+		.warn { color: var(--warn); }
+		.strong { font-weight: 600; color: var(--ink); }
+
+		.review { border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 12px; }
+		.review h3 { color: var(--accent); }
+		.cand { display: flex; gap: 12px; margin-top: 12px; }
+		.cand-thumb { width: 64px; height: 64px; padding: 0; flex: none; overflow: hidden; border-radius: 8px; background: var(--surface2); }
+		.cand-thumb img, .sim-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+		.src { display: block; color: var(--muted); }
+		.src:hover { color: var(--ink2); }
+		.actions { margin-top: 8px; gap: 8px; }
+
+		.similar { display: flex; gap: 8px; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 0 20px 4px; }
+		.sim { position: relative; flex: none; }
+		.sim-thumb { display: block; width: 96px; height: 96px; padding: 0; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface2); }
+		.sim-thumb:hover:not(:disabled) { border-color: var(--accent); }
+		.sim-copy {
+			position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; font-size: 10.5px; font-weight: 650; border-radius: 6px;
+			border: 0; background: rgba(0, 0, 0, .7); color: #fff; backdrop-filter: blur(8px);
+		}
+		.sim-copy:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+		.sim-copy.done, .sim-copy.done:hover:not(:disabled) { background: var(--good); color: #fff; }
+
+		.descs { min-height: 224px; font: 13px/1.85 var(--mono); }
+		.tags { gap: 6px; }
+		.ocr { white-space: pre-line; font-size: 13.5px; }
+	`,
 })
 export class MemeDetail {
 	private readonly api = inject(Api);
 	private readonly toasts = inject(Toasts);
+	private readonly dialogs = inject(Dialogs);
 
 	readonly meme = input.required<Meme>();
 	readonly changed = output<Meme>();
@@ -258,9 +309,9 @@ export class MemeDetail {
 	readonly openOther = output<{ meme: Meme; list: Meme[] }>();
 	readonly closed = output<void>();
 
-	protected title = '';
-	protected descriptions = '';
-	protected tagDraft = '';
+	protected readonly title = signal('');
+	protected readonly descriptions = signal('');
+	protected readonly tagDraft = signal('');
 	protected readonly tags = signal<string[]>([]);
 	protected readonly dirty = signal(false);
 	protected readonly saving = signal(false);
@@ -294,8 +345,8 @@ export class MemeDetail {
 			const m = this.meme();
 			untracked(() => {
 				if (this.dirty()) return;
-				this.title = m.title ?? '';
-				this.descriptions = m.descriptions.map((d) => d.text).join('\n');
+				this.title.set(m.title ?? '');
+				this.descriptions.set(m.descriptions.map((d) => d.text).join('\n'));
 				this.tags.set([...m.tags]);
 			});
 		});
@@ -326,7 +377,7 @@ export class MemeDetail {
 			// Show the newest suggestion straight away, for comparing
 			if (list.length && !list.some((c) => c.id === this.viewing())) this.viewing.set(list[0].id);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
@@ -351,7 +402,7 @@ export class MemeDetail {
 			this.copiedId.set(m.id);
 			setTimeout(() => this.copiedId.update((v) => (v === m.id ? null : v)), 1800);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
@@ -379,16 +430,16 @@ export class MemeDetail {
 	/** Replacing the image only ever happens here, after the user confirms. */
 	async accept(c: Candidate) {
 		const m = this.meme();
-		const question = `Replace the current image (${m.width}×${m.height}) with this version (${c.width}×${c.height})? Descriptions and tags stay.`;
-		if (!confirm(question)) return;
+		const question = `This replaces the current image (${m.width}×${m.height}) with this version (${c.width}×${c.height}). Descriptions and tags stay.`;
+		if (!(await this.dialogs.confirm('Use this version?', question, { ok: 'Use this version' }))) return;
 		this.reviewing.set(true);
 		try {
 			const updated = await this.api.acceptCandidate(m.id, c.id);
 			this.viewing.set(null);
 			this.changed.emit(updated);
-			this.toasts.show('Image replaced');
+			this.toasts.ok('Image replaced');
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.reviewing.set(false);
 		}
@@ -402,7 +453,7 @@ export class MemeDetail {
 			if (this.viewing() === c.id) this.viewing.set(null);
 			this.changed.emit(updated);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.reviewing.set(false);
 		}
@@ -421,7 +472,7 @@ export class MemeDetail {
 	}
 
 	private lines() {
-		return this.descriptions
+		return this.descriptions()
 			.split('\n')
 			.map((l) => l.trim())
 			.filter(Boolean);
@@ -429,16 +480,18 @@ export class MemeDetail {
 
 	@HostListener('document:keydown.escape')
 	close() {
+		// Esc in a confirm dialog answers that dialog; it doesn't also close the image
+		if (this.dialogs.current()) return;
 		if (this.dirty()) this.save().finally(() => this.closed.emit());
 		else this.closed.emit();
 	}
 
 	addTags() {
-		const add = this.tagDraft
+		const add = this.tagDraft()
 			.split(',')
 			.map((t) => t.trim().toLowerCase().replace(/^#/, ''))
 			.filter(Boolean);
-		this.tagDraft = '';
+		this.tagDraft.set('');
 		if (!add.length) return;
 		this.tags.update((l) => [...new Set([...l, ...add])]);
 		this.dirty.set(true);
@@ -455,14 +508,14 @@ export class MemeDetail {
 		this.saving.set(true);
 		try {
 			const m = await this.api.update(this.meme().id, {
-				title: this.title.trim() || null,
+				title: this.title().trim() || null,
 				descriptions: this.lines(),
 				tags: this.tags(),
 			});
 			this.dirty.set(false);
 			this.changed.emit(m);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		} finally {
 			this.saving.set(false);
 		}
@@ -476,25 +529,25 @@ export class MemeDetail {
 	async copy() {
 		try {
 			await copyImage(this.meme().url);
-			this.toasts.show('Copied! Paste it anywhere.');
+			this.toasts.ok('Copied! Paste it anywhere.');
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 
 	download() {
 		const m = this.meme();
 		const base = (m.title || m.originalName?.replace(/\.[^.]+$/, '') || `meme-${m.id}`).replace(/[^\w\- ]+/g, '').trim();
-		downloadImage(m.url, `${base || 'meme'}.${extensionFor(m.mime)}`).catch((e) => this.toasts.error(errorMessage(e)));
+		downloadImage(m.url, `${base || 'meme'}.${extensionFor(m.mime)}`).catch((e) => this.toasts.bad(errorMessage(e)));
 	}
 
 	async remove() {
-		if (!confirm('Delete this image? This cannot be undone.')) return;
+		if (!(await this.dialogs.confirm('Delete this image?', 'This cannot be undone.', { danger: true, ok: 'Delete' }))) return;
 		try {
 			await this.api.remove([this.meme().id]);
 			this.deleted.emit(this.meme().id);
 		} catch (e) {
-			this.toasts.error(errorMessage(e));
+			this.toasts.bad(errorMessage(e));
 		}
 	}
 }

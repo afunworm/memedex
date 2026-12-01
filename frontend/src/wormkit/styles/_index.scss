@@ -1,0 +1,38 @@
+// wormkit styles. Apps don't @use this directly: sync writes frontend/src/wormkit/wormkit.scss from apps.json, and the app's
+// src/styles.scss starts with  @use 'wormkit/wormkit';  then holds only the app's own styles.
+//
+// Configuration (all optional):
+//   $brand / $brand-light   brand colours, see _tokens.scss
+//   $skip                   parts the app keeps itself ("local" in apps.json), e.g. (feedback,)
+//   $variants               a variant per part, e.g. (buttons: flat)
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:meta';
+@forward 'tokens';
+
+$skip: () !default;
+$variants: () !default;
+
+/// Every part, in load order. Tokens always load.
+$parts: (base, helpers, buttons, forms, layout, surfaces, data, feedback);
+/// The variants each part offers (the first is the default). A part that offers some declares `$variant: default !default;`.
+$available: (
+  buttons: (default, flat),
+);
+
+@each $part in $skip {
+  @if not list.index($parts, $part) { @error "wormkit: unknown part '#{$part}' in local. Parts: #{$parts}"; }
+}
+@each $part, $v in $variants {
+  $offered: map.get($available, $part);
+  @if not $offered { @error "wormkit: '#{$part}' has no variants. Parts with variants: #{map.keys($available)}"; }
+  @if not list.index($offered, $v) { @error "wormkit: '#{$part}' has no variant '#{$v}'. Variants: #{$offered}"; }
+}
+
+@each $part in $parts {
+  @if not list.index($skip, $part) {
+    $v: map.get($variants, $part);
+    @if $v and $v != default { @include meta.load-css($part, $with: (variant: $v)); }
+    @else { @include meta.load-css($part); }
+  }
+}

@@ -1,0 +1,39 @@
+// Buttons. Plain <button> is styled too, so a bare button already looks right.
+// Classes: .primary (the call to action), .ghost, .danger, .on (toggled); sizes: .sm, .icon (square), .block.
+// App variant (apps.json "variants": { "buttons": "flat" }): flat = a solid accent primary without gradient or glow.
+$variant: default !default;
+
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: 550 13.5px var(--font); color: var(--ink);
+  background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-sm); padding: 8px 14px; cursor: pointer; white-space: nowrap;
+  transition: background .14s, border-color .14s, color .14s, transform .08s, box-shadow .14s, filter .14s; text-decoration: none; line-height: 1.2;
+}
+button:hover:not(:disabled), .btn:hover { border-color: var(--muted); text-decoration: none; }
+button:active:not(:disabled), .btn:active { transform: translateY(1px); }
+button:disabled, .btn.disabled { opacity: .45; cursor: not-allowed; }
+
+button.primary, .btn.primary { background: var(--grad); border-color: transparent; color: var(--accent-ink); box-shadow: 0 6px 20px -6px var(--accent-glow); }
+button.primary:hover:not(:disabled), .btn.primary:hover { filter: brightness(1.08); border-color: transparent; }
+@if $variant == flat {
+  button.primary, .btn.primary { background: var(--accent); box-shadow: none; }
+}
+
+button.ghost, .btn.ghost { background: transparent; border-color: transparent; color: var(--ink2); }
+button.ghost:hover:not(:disabled), .btn.ghost:hover { background: var(--surface2); color: var(--ink); }
+.btn.ghost.icon.on, button.ghost.icon.on { background: var(--surface2); color: var(--accent); }
+
+button.danger, .btn.danger { color: var(--bad); }
+button.danger:hover:not(:disabled), .btn.danger:hover { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+
+button.on, .btn.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+
+button.sm, .btn.sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; gap: 5px; }
+button.icon, .btn.icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+button.icon.sm, .btn.icon.sm { width: 30px; height: 30px; border-radius: 8px; }
+button.block, .btn.block { width: 100%; }
+
+// Segmented control: <div class="seg"><button class="on">Day</button><button>Week</button></div>
+.seg { display: inline-flex; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.seg button:hover:not(.on) { color: var(--ink); background: none; }

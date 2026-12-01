@@ -1,0 +1,49 @@
+// Empty states, loading, progress, alerts and toasts.
+// Empty: <div class="empty"><div class="big"><wk-icon name="inbox" [size]="28" /></div><h3>Nothing yet</h3><p>…</p><button class="primary">…</button></div>
+.empty { text-align: center; padding: 70px 20px; color: var(--muted); }
+.empty .big { width: 64px; height: 64px; border-radius: 20px; background: var(--surface2); display: grid; place-items: center; margin: 0 auto 16px; color: var(--ink2); }
+.empty h3 { color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+.empty p { max-width: 420px; margin: 0 auto 18px; }
+
+.spinner { width: 18px; height: 18px; border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: wk-spin .7s linear infinite; display: inline-block; flex: none; }
+.skeleton { background: linear-gradient(90deg, var(--surface) 0%, var(--surface2) 50%, var(--surface) 100%); background-size: 200% 100%; animation: wk-shimmer 1.4s infinite; border-radius: 8px; }
+
+// Progress: a task under way. <wk-progress [value]="pct" label="Uploading" />, or by hand:
+// <div class="progress"><i style="width:40%"></i></div>. .indeterminate while the amount is unknown; .sm .lg; .good .warn .bad;
+// .top pins a thin bar to the top of the window (page loads). Usage against a limit is a .meter instead.
+.progress { position: relative; height: 8px; border-radius: 8px; background: var(--line2); overflow: hidden; }
+.progress > i { display: block; height: 100%; width: 0; background: var(--grad); border-radius: inherit; transition: width .3s ease; }
+.progress.sm { height: 4px; }
+.progress.lg { height: 12px; }
+.progress.good > i { background: var(--good); }
+.progress.warn > i { background: var(--warn); }
+.progress.bad > i { background: var(--bad); }
+.progress.indeterminate > i { width: 40%; animation: wk-progress 1.3s ease-in-out infinite; }
+.progress.top { position: fixed; z-index: 500; top: 0; left: 0; right: 0; height: 3px; border-radius: 0; background: transparent; }
+.progress-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 12.5px; color: var(--muted); }
+.progress-label .pct { color: var(--ink2); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .progress.indeterminate > i { animation: none; width: 100%; opacity: .45; } }
+
+// Alert: an inline notice. .good .warn .bad (default: info)
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 13.5px; color: var(--ink);
+  background: color-mix(in srgb, var(--info) 10%, transparent); border: 1px solid color-mix(in srgb, var(--info) 28%, transparent); }
+.alert.good { background: color-mix(in srgb, var(--good) 10%, transparent); border-color: color-mix(in srgb, var(--good) 28%, transparent); }
+.alert.warn { background: color-mix(in srgb, var(--warn) 10%, transparent); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.alert.bad { background: color-mix(in srgb, var(--bad) 10%, transparent); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.alert > wk-icon, .alert > svg { flex: none; margin-top: 1px; }
+
+// Toasts (rendered by <wk-host />): .ok .bad .warn .info, an optional action button (Undo) and an optional progress bar.
+.wk-toasts { position: fixed; z-index: 400; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.wk-toast { pointer-events: auto; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 12px; background: var(--glass); backdrop-filter: blur(16px);
+  border: 1px solid var(--line2); box-shadow: var(--shadow-lg); font-weight: 550; font-size: 13.5px; animation: wk-rise .22s var(--ease); max-width: 90vw; color: var(--ink); }
+.wk-toast.sticky { cursor: default; }
+.wk-toast > .text { flex: 1; min-width: 0; }
+.wk-toast > .spinner { width: 16px; height: 16px; }
+.wk-toast > button { margin: -4px -6px -4px 4px; }
+.wk-toast > .progress { flex-basis: 100%; margin: 2px 0 1px; }
+.wk-toast:has(> .progress) { min-width: min(280px, 90vw); }
+.wk-toast.ok > wk-icon, .wk-toast.ok > svg { color: var(--good); }
+.wk-toast.warn { border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+.wk-toast.warn > wk-icon, .wk-toast.warn > svg { color: var(--warn); }
+.wk-toast.bad { border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
+.wk-toast.bad > wk-icon, .wk-toast.bad > svg { color: var(--bad); }

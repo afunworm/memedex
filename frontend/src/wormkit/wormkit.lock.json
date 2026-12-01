@@ -1,0 +1,26 @@
+{
+  "kit": "wormkit",
+  "app": "MemeDex",
+  "version": "1.2.3",
+  "files": {
+    "frontend/src/wormkit/styles/_base.scss": "9c744fd384b18a59",
+    "frontend/src/wormkit/styles/_buttons.scss": "09de465a92f18086",
+    "frontend/src/wormkit/styles/_data.scss": "c7af9576c6b361b5",
+    "frontend/src/wormkit/styles/_feedback.scss": "25dabd233e58ee6f",
+    "frontend/src/wormkit/styles/_forms.scss": "129e589570461866",
+    "frontend/src/wormkit/styles/_helpers.scss": "cbab8febcf25cc24",
+    "frontend/src/wormkit/styles/_index.scss": "84ae850c209be09a",
+    "frontend/src/wormkit/styles/_layout.scss": "d83670bdbf009e21",
+    "frontend/src/wormkit/styles/_surfaces.scss": "8e7024d4ecdd80cb",
+    "frontend/src/wormkit/styles/_tokens.scss": "1a211168d493d69f",
+    "frontend/src/wormkit/angular/host.ts": "c2109f91de05138e",
+    "frontend/src/wormkit/angular/icon.ts": "520e06b79a9beb06",
+    "frontend/src/wormkit/angular/index.ts": "132ad100ff8b6922",
+    "frontend/src/wormkit/angular/modal.ts": "ac3fa58950905b21",
+    "frontend/src/wormkit/angular/progress.ts": "943a54117a7da7f6",
+    "frontend/src/wormkit/angular/ui.ts": "4ea83a2f45c46e7f",
+    "frontend/src/wormkit/wormkit.scss": "bd26aba9a875a052",
+    "frontend/src/wormkit/check.mjs": "0656d582ce8f3651",
+    "frontend/src/wormkit/wk.mjs": "ce4bff27adf1ce99"
+  }
+}

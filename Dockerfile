@@ -8,7 +8,7 @@ WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 
-COPY frontend/angular.json frontend/tsconfig*.json frontend/.postcssrc.json ./
+COPY frontend/angular.json frontend/tsconfig*.json ./
 COPY frontend/src ./src
 COPY frontend/public ./public
 RUN npm run build -- --configuration production

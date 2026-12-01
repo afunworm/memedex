@@ -1,0 +1,13 @@
+// Cards, code blocks, key/value lists.
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card + .card { margin-top: 16px; }
+.card h2 { margin-bottom: 4px; }
+.card > .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+.code { position: relative; background: var(--sunken); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; color: var(--ink2); }
+.code .copy { position: absolute; top: 6px; right: 6px; }
+.code:has(> .copy) { padding-right: 76px; } /* keep long text clear of the copy button */
+
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; font-size: 13.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }

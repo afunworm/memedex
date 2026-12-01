@@ -1,0 +1,30 @@
+// Page frame: <div class="page"><div class="page-head"><h1>Title<div class="sub">…</div></h1><button class="primary">…</button></div>…</div>
+.page { padding: 26px 30px 60px; max-width: 1600px; margin: 0 auto; }
+.page.narrow { max-width: 920px; }
+.page-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; min-height: 40px; }
+.page-head h1 { flex: 1; min-width: 200px; }
+.page-head .sub { color: var(--muted); font-size: 13.5px; font-weight: 450; letter-spacing: 0; margin-top: 4px; }
+@media (max-width: 720px) { .page { padding: 18px 14px 80px; } }
+
+// Settings-style pages: a sticky sub-navigation beside the content.
+// <div class="split"><nav class="subnav"><div class="h">Group</div><a class="active">…</a></nav><div>…</div></div>
+.split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+.subnav { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 2px; }
+.subnav a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 9px; color: var(--ink2); font-weight: 550; font-size: 13.5px; }
+.subnav a:hover { background: var(--surface2); text-decoration: none; color: var(--ink); }
+.subnav a.active { background: var(--accent-soft); color: var(--accent); }
+.subnav .h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 14px 12px 6px; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } .subnav { position: static; flex-direction: row; flex-wrap: wrap; } .subnav .h { display: none; } }
+
+// Tabs: <nav class="tabs"><a class="active">One</a><a>Two</a></nav>
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; }
+.tabs a, .tabs button { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); font-weight: 600; font-size: 13.5px; margin-bottom: -1px; }
+.tabs a:hover, .tabs button:hover { color: var(--ink); text-decoration: none; background: none; }
+.tabs .active { color: var(--ink); border-bottom-color: var(--accent); }
+
+// Menus and popovers (position them yourself).
+.menu { position: absolute; z-index: 60; min-width: 200px; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 6px; animation: wk-pop .14s var(--ease); }
+.menu button, .menu a { display: flex; width: 100%; justify-content: flex-start; background: none; border: 0; padding: 8px 10px; border-radius: 8px; font-weight: 500; color: var(--ink); gap: 10px; }
+.menu button:hover, .menu a:hover { background: var(--surface2); text-decoration: none; }
+.menu .danger { color: var(--bad); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 0; }

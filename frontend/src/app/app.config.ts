@@ -12,10 +12,12 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
 import { env } from './env';
+import { THEME_KEY } from '../wormkit/angular';
 
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideBrowserGlobalErrorListeners(),
+		{ provide: THEME_KEY, useValue: 'md-theme' },
 		provideRouter(routes, withComponentInputBinding()),
 		// Same sign-in as App Portal: authorization code + PKCE in the browser
 		// (public client, no secret); the token goes to /api/ as a Bearer header.

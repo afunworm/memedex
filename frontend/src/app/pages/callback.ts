@@ -1,12 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { take } from 'rxjs';
 
 /** Where the OIDC provider sends the browser back; checkAuth() (app init) has handled the code. */
 @Component({
-	selector: 'app-callback',
-	template: `<p class="p-8 text-center text-zinc-400">Signing you in…</p>`,
+	selector: 'md-callback',
+	changeDetection: ChangeDetectionStrategy.OnPush,
+	template: `<p class="empty"><span class="spinner"></span><br />Signing you in…</p>`,
 })
 export class CallbackPage implements OnInit {
 	private readonly oidc = inject(OidcSecurityService);

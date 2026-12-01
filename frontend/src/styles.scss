@@ -1,0 +1,21 @@
+// MemeDex: the shared wormkit design, with MemeDex's amber brand from wormkit's apps.json.
+// Shared looks change in the wormkit hub, then sync; only MemeDex-only styles live below.
+@use 'wormkit/wormkit';
+
+// The "MemeDex" wordmark in the header and on the sign-in page
+.wordmark { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.wordmark b { color: var(--accent); font-weight: inherit; }
+
+// A file input hidden inside a <label class="btn">, so the label opens the file picker
+.file-btn input[type="file"] { display: none; }
+.file-btn { cursor: pointer; margin: 0; }
+
+// Masonry grid of meme cards (library, "More like this", duplicates)
+.masonry { columns: 2; column-gap: 12px; }
+@media (min-width: 640px) { .masonry { columns: 3; } }
+@media (min-width: 1024px) { .masonry { columns: 4; } }
+@media (min-width: 1280px) { .masonry { columns: 5; } }
+
+// Hidden on phones / only on phones
+@media (max-width: 639px) { .wide-only { display: none !important; } }
+@media (min-width: 640px) { .narrow-only { display: none !important; } }

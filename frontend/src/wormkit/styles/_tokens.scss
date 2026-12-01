@@ -1,0 +1,110 @@
+// wormkit tokens: every colour, size and font the components use, as CSS variables on :root.
+// Dark first; light under [data-theme=light], or prefers-color-scheme: light unless dark was picked.
+//
+// An app brands itself by configuring the kit, never by editing this file:
+//   @use 'wormkit/styles' with (
+//     $brand:       (accent: #ff4d7d, accent2: #9b5cff, grad: linear-gradient(135deg, #ff4d7d, #6d5cff)),
+//     $brand-light: (accent: #e8336a),
+//   );
+// Any key below can be overridden that way (surfaces tinted towards the brand hue, a different radius...).
+// accent-soft, accent-glow and ring follow the accent on their own.
+@use 'sass:map';
+@use 'sass:string';
+
+$brand: () !default;
+$brand-light: () !default;
+
+$dark: (
+  bg: #0b0b10,
+  bg2: #101016,
+  surface: #15151c,
+  surface2: #1b1b24,
+  surface3: #22222d,
+  sunken: #0f0f15,
+  ink: #f1f1f6,
+  ink2: #c4c4cf,
+  muted: #8b8b99,
+  faint: #5d5d6e,
+  line: #24242f,
+  line2: #31313e,
+  accent: #8f86ff,
+  accent2: #3ec5ff,
+  accent-ink: #ffffff,
+  accent-soft: color-mix(in srgb, var(--accent) 15%, transparent),
+  accent-glow: color-mix(in srgb, var(--accent) 55%, transparent),
+  ring: 0 0 0 3px var(--accent-soft),
+  grad: linear-gradient(135deg, #7c5cff 0%, #5b8cff 55%, #3ec5ff 100%),
+  good: #3ddc97,
+  bad: #ff5d6c,
+  warn: #ffb547,
+  info: #5aa9ff,
+  // soft tints of the status colours, for backgrounds (chips, alerts, highlighted rows)
+  good-soft: color-mix(in srgb, var(--good) 13%, transparent),
+  warn-soft: color-mix(in srgb, var(--warn) 13%, transparent),
+  bad-soft: color-mix(in srgb, var(--bad) 13%, transparent),
+  info-soft: color-mix(in srgb, var(--info) 13%, transparent),
+  // charts: a validated pair of series colours and the grid lines
+  series-1: #9887ef,
+  series-2: #00a888,
+  grid: rgba(255, 255, 255, .06),
+  glass: rgba(21, 21, 28, .74),
+  shadow: (0 1px 2px rgba(0, 0, 0, .5), 0 4px 16px rgba(0, 0, 0, .3)),
+  shadow-lg: 0 24px 64px rgba(0, 0, 0, .6),
+  backdrop: rgba(5, 5, 8, .62),
+  radius: 14px,
+  radius-sm: 10px,
+  radius-lg: 18px,
+  font: string.unquote("ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Inter, Roboto, 'Helvetica Neue', sans-serif"),
+  display: var(--font),
+  mono: string.unquote("ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace"),
+  side: 248px,
+  ease: cubic-bezier(.2, .9, .3, 1.2),
+);
+
+$light: (
+  bg: #f5f5f9,
+  bg2: #ededf3,
+  surface: #ffffff,
+  surface2: #f7f7fa,
+  surface3: #ececf2,
+  sunken: #ededf2,
+  ink: #14141a,
+  ink2: #3a3a46,
+  muted: #6c6c7b,
+  faint: #a2a2b2,
+  line: #e4e4ea,
+  line2: #d3d3dc,
+  accent: #6a4cf5,
+  accent-soft: color-mix(in srgb, var(--accent) 10%, transparent),
+  accent-glow: color-mix(in srgb, var(--accent) 40%, transparent),
+  good: #10a36a,
+  bad: #dc3545,
+  warn: #c27c0e,
+  info: #2563eb,
+  good-soft: color-mix(in srgb, var(--good) 10%, transparent),
+  warn-soft: color-mix(in srgb, var(--warn) 10%, transparent),
+  bad-soft: color-mix(in srgb, var(--bad) 9%, transparent),
+  info-soft: color-mix(in srgb, var(--info) 9%, transparent),
+  series-1: #6a4ce2,
+  series-2: #00b894,
+  grid: rgba(16, 16, 30, .07),
+  glass: rgba(255, 255, 255, .78),
+  shadow: (0 1px 2px rgba(20, 20, 30, .06), 0 4px 14px rgba(20, 20, 30, .06)),
+  shadow-lg: 0 24px 60px rgba(20, 20, 30, .2),
+  backdrop: rgba(20, 20, 30, .4),
+);
+
+@mixin -emit($tokens) {
+  @each $name, $value in $tokens { --#{$name}: #{$value}; }
+}
+
+:root {
+  @include -emit(map.merge($dark, $brand));
+  color-scheme: dark;
+}
+@mixin light {
+  @include -emit(map.merge($light, $brand-light));
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { @include light; } }
+:root[data-theme="light"] { @include light; }
