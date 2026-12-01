@@ -25,8 +25,8 @@ You know the meme you want: the dog raising its eyebrows, the slow clap, the "th
 
 | Part | What it is |
 |---|---|
-| Client | Angular 22 + Tailwind CSS (`client/`) |
-| Server | NestJS + SQLite (`server/`). It also serves the web app, so everything runs in one container. |
+| Client | Angular 22 + Tailwind CSS (`frontend/`) |
+| Server | NestJS + SQLite (`backend/`). It also serves the web app, so everything runs in one container. |
 | Sign-in | OIDC with PKCE in the browser. Register MemeDex as a **public** client; no client secret is used. |
 | AI | Claude, through each user's own API key. Keys are stored encrypted with `SETTINGS_ENCRYPTION_KEY` and never sent back to the browser. You can pick Opus 5.5, Sonnet 5.5 or Haiku 5.5. |
 | Image similarity | CLIP (`clip-vit-base-patch32`, image half only, ~86 MB), run locally. Each image is indexed in the background after upload (~30 ms each); existing images are indexed at startup. |
@@ -79,8 +79,8 @@ Anyone your OIDC provider allows to sign in gets a library. To limit who can use
 Requires Node ≥ 22.22.3 (Angular 22).
 
 ```sh
-cd server && npm install && npm run fetch-model && npm run start:dev   # API on :8080, reads ../.env
-cd client && npm install && npm start                                  # http://localhost:4200, proxies /api and /env.js
+cd backend && npm install && npm run fetch-model && npm run start:dev  # API on :8080, reads ../.env
+cd frontend && npm install && npm start                                # http://localhost:4200, proxies /api and /env.js
 ```
 
 For local sign-in, also register `http://localhost:4200/callback` with the OIDC client, or use a separate dev client.

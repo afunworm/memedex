@@ -1,7 +1,7 @@
 node_modules/
-client/dist/
-client/.angular/
-server/dist/
-server/data/
-server/models/
+frontend/dist/
+frontend/.angular/
+backend/dist/
+backend/data/
+backend/models/
 .env

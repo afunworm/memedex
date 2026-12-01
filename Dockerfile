@@ -2,37 +2,37 @@
 # CLIENT BUILD (Angular)
 ############################################
 # Angular 22's CLI needs Node >= 22.22.3, so everything builds on Node 24
-FROM node:24-bookworm AS client-build
-WORKDIR /app/client
+FROM node:24-bookworm AS frontend-build
+WORKDIR /app/frontend
 
-COPY client/package*.json ./
+COPY frontend/package*.json ./
 RUN npm ci
 
-COPY client/angular.json client/tsconfig*.json client/.postcssrc.json ./
-COPY client/src ./src
-COPY client/public ./public
+COPY frontend/angular.json frontend/tsconfig*.json frontend/.postcssrc.json ./
+COPY frontend/src ./src
+COPY frontend/public ./public
 RUN npm run build -- --configuration production
-# Output: /app/client/dist/client/browser
+# Output: /app/frontend/dist/client/browser
 
 
 ############################################
 # SERVER BUILD (NestJS)
 ############################################
-FROM node:24-bookworm AS server-build
-WORKDIR /app/server
+FROM node:24-bookworm AS backend-build
+WORKDIR /app/backend
 
 # Native modules (better-sqlite3, sharp, onnxruntime-node) are built/downloaded
 # here, on the same Debian base as the runtime image
-COPY server/package*.json ./
+COPY backend/package*.json ./
 RUN npm ci
 
-COPY server/tsconfig*.json server/nest-cli.json ./
-COPY server/src ./src
-COPY server/scripts ./scripts
+COPY backend/tsconfig*.json backend/nest-cli.json ./
+COPY backend/src ./src
+COPY backend/scripts ./scripts
 RUN npm run build
 
 # Bake the embedding model (~23 MB) into the image so it never downloads at runtime
-ENV MODEL_DIR=/app/server/models
+ENV MODEL_DIR=/app/backend/models
 RUN npm run fetch-model
 
 RUN npm prune --omit=dev
@@ -50,11 +50,11 @@ ENV NODE_ENV=production \
 	PUBLIC_DIR=/app/public \
 	MODEL_DIR=/app/models
 
-COPY --from=server-build /app/server/node_modules ./node_modules
-COPY --from=server-build /app/server/dist ./dist
-COPY --from=server-build /app/server/package.json ./package.json
-COPY --from=server-build /app/server/models ./models
-COPY --from=client-build /app/client/dist/client/browser ./public
+COPY --from=backend-build /app/backend/node_modules ./node_modules
+COPY --from=backend-build /app/backend/dist ./dist
+COPY --from=backend-build /app/backend/package.json ./package.json
+COPY --from=backend-build /app/backend/models ./models
+COPY --from=frontend-build /app/frontend/dist/client/browser ./public
 
 # SQLite database + uploaded images live here: mount a volume
 RUN mkdir -p /app/data && chown -R node:node /app/data
